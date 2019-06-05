@@ -179,3 +179,50 @@ in case you have kathy rain v 1.0.3 (version shown inside the game) from gog, th
 get kathy rain demo 1.0.4 from gog (free download), then use innoextract and then agsutils to extract the script objects from both versions and then inject `gamescript18.o` from the demo into game28.dta of the full version, then pack it into a new executable. use that executable to start a new game and play until the scene at the cemetary starts scrolling horizontally. save a savegame. from then on you can continue playing with the original executable. it seems the savegame contains a flag that is set by the fixed scrolling code, and once it's set scrolling will continue to work as it should. also saving a game with the patched version miraculously fixed an issue with barely readable text due to usage of gray-inside-white of the main font, once the savegame is used with the original game binary. in the demo, the font issue can be fixed by re-assembling `gamescript1.s` and injecting it into a new game executable, which then needs to be used to play.
 
 note that at the end of the game there's a puzzle involving noting down numerical values of scrabble letters stuck onto a fridge. this one seems to require some of the modifications the game authors did to the engine. using our custom patched mainstream engine those letters aren't visible. a walkthrough needs to be used to get the letter values instead.
+
+
+#### quest for infamy
+
+there's a bug in quest for infamy 1.0.1 (GOG):
+if you found the bastard sword in the woods additionally to the one you already have, the magician refuses to upgrade your sword to the great sword: "You need to upgrade to the bastard sword first." for the great sword update and "You already have a better sword!" for the bastard sword update.
+basically they check for whether you have a first generation sword (iKnife) in your inventory, and if so, refuse to upgrade your second generation sword (iSwordBastard) to a 3rd generation sword.
+
+```diff
+--- gamescript14.s
++++ gamescript14.s_fixed_clean
+@@ -7061,7 +7061,7 @@
+ label000000016443: ; referenced by 1 spots
+        sourceline 679
+        push op
+-       li mar, iKnife
++       li mar, iSwordBastard
+        mr ax, mar
+        farpush ax
+        li mar, cEgo
+@@ -7073,7 +7073,8 @@
+        farsubsp 1
+        pop op
+        push ax
+-       li ax, 1
++; patch: if have_bastard_sword != 0: jump to good
++       li ax, 0
+        pop bx
+        cmpeq bx, ax
+        mr ax, bx
+```
+
+cheat to start the game with more $$$
+
+```diff
+--- gamescript0.s.org
++++ gamescript0.s
+@@ -270,7 +270,7 @@
+ ; unref'd, assuming array member with last known size
+ export int drinkLosses = 0
+ ; unref'd, assuming array member with last known size
+-export int coinBlythos = 314
++export int coinBlythos = 3140
+ ; unref'd, assuming array member with last known size
+ export int itemcost = 0
+ ; unref'd, assuming array member with last known size
+```
