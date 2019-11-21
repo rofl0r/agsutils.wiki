@@ -233,7 +233,7 @@ menus don't behave as expected, if you press cursordown on the last item, top it
 vice versa, cursor-up on top item should select bottom item.
 following well commented patch fixes it.
 
-```diif
+```diff
 --- OBJ/gamescript20.s.org	2019-11-21 20:03:31.221629151 +0000
 +++ OBJ/gamescript20.s	2019-11-21 20:27:08.093915810 +0000
 @@ -5806,64 +5806,95 @@
