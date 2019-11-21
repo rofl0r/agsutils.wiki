@@ -226,3 +226,112 @@ cheat to start the game with more $$$
  export int itemcost = 0
  ; unref'd, assuming array member with last known size
 ```
+
+#### last n'furious
+
+menus don't behave as expected, if you press cursordown on the last item, top item should be selected.
+vice versa, cursor-up on top item should select bottom item.
+following well commented patch fixes it.
+
+```diif
+--- OBJ/gamescript20.s.org	2019-11-21 20:03:31.221629151 +0000
++++ OBJ/gamescript20.s	2019-11-21 20:27:08.093915810 +0000
+@@ -5806,64 +5806,95 @@
+ 	ptrstack 8
+ 	memread4 ax
+ 	push ax
++; is cursor-up pressed ?
+ 	li ax, 372
+ 	pop bx
+ 	cmpeq bx, ax
+ 	mr ax, bx
+ 	jzi label000000012624
++; yes
+ 	sourceline 483
++; probably: load current bar position into...
+ 	li mar, @var000012
+ 	memread4 ax
+ 	push ax
+ 	li ax, 0
+ 	pop bx
++; bx!
+ 	gt bx, ax
+ 	mr ax, bx
++; is position > 0 ? if not, jump to label000000012620
+ 	jzi label000000012620
+ 	sourceline 484
+ 	li mar, @var000012
+ 	memread4 ax
+ 	subi ax, 1
++label_write_ax_to_bar_pos_1:
+ 	memwrite4 ax
+ 	sourceline 485
+ 	li ax, UpdateSelection$0
+ 	call ax
+-label000000012620: ; inside on_key_press$1, ; referenced by 1 spots
+-	sourceline 487
++
+ 	jmpi label000000012834
++
++label000000012620: ; inside on_key_press$1, ; referenced by 1 spots
++; set bar pos to nitems-1
++	li mar, @var000008
++	memread4 ax
++	subi ax, 1
++	li mar, @var000012
++	jmpi label_write_ax_to_bar_pos_1
++
++; not cursor-up key...
+ label000000012624: ; inside on_key_press$1, ; referenced by 1 spots
+ 	ptrstack 8
+ 	memread4 ax
+ 	push ax
++; is cursor-down key ?
+ 	li ax, 380
+ 	pop bx
+ 	cmpeq bx, ax
+ 	mr ax, bx
++; if not , goto label000000012703
+ 	jzi label000000012703
+ 	sourceline 488
++; load current bar pos... onto stack
+ 	li mar, @var000012
+ 	memread4 ax
+ 	push ax
++; load (probably) number of bar items... -> stack
+ 	li mar, @var000008
+ 	memread4 ax
+ 	push ax
+ 	li ax, 1
+ 	pop bx
+ 	sub bx, ax
++; subtract 1 from bar items -> ax
+ 	mr ax, bx
+ 	pop bx
++; bar pos (bx) < bar_items -1 ?
+ 	lt bx, ax
+ 	mr ax, bx
++; if not goto label000000012699
+ 	jzi label000000012699
++; yes, smaller, so "OK"
+ 	sourceline 489
+ 	li mar, @var000012
+ 	memread4 ax
+ 	addi ax, 1
++label_write_ax_to_bar_pos_2:
+ 	memwrite4 ax
+ 	sourceline 490
+ 	li ax, UpdateSelection$0
+ 	call ax
++
++	jmpi label000000012834
++
++; if bar+1 > num items
+ label000000012699: ; inside on_key_press$1, ; referenced by 1 spots
++	li mar, @var000012
++	li ax, 0
++	jmpi label_write_ax_to_bar_pos_2
+ 	sourceline 492
+ 	jmpi label000000012834
+ label000000012703: ; inside on_key_press$1, ; referenced by 1 spots
+```
