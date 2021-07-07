@@ -335,3 +335,7 @@ following well commented patch fixes it.
  	jmpi label000000012834
  label000000012703: ; inside on_key_press$1, ; referenced by 1 spots
 ```
+
+#### strangeland
+
+detailed writeup on how to replace external non-portable plugin .dll with AGS script code compiled with ascc and injected with agsutils. https://github.com/ags-archives/gamehacks/tree/master/strangeland
